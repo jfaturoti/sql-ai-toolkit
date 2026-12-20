@@ -39,6 +39,9 @@ AI_TRAILERS = [
 
 
 def iter_files(root):
+    if os.path.isfile(root):
+        yield root
+        return
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in filenames:
@@ -48,7 +51,8 @@ def iter_files(root):
 def scan_files(root):
     hits = []
     for path in iter_files(root):
-        rel = os.path.relpath(path, root).replace(os.sep, "/")
+        base = os.path.dirname(root) if os.path.isfile(root) else root
+        rel = os.path.relpath(path, base).replace(os.sep, "/")
 
         for key, tool in AI_FILES.items():
             if rel == key or rel.endswith("/" + key):
