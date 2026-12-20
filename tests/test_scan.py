@@ -28,6 +28,12 @@ class ScanTests(unittest.TestCase):
         signals = scan(self.root)["ai_signals"]
         self.assertTrue(any(h["tool"] == "Claude Code" and h["file"] == "CLAUDE.md" for h in signals))
 
+    def test_single_file_path(self):
+        report = scan(os.path.join(self.root, "schema.sql"))
+        found = {(h["pattern"], h["file"], h["line"]) for h in report["db_patterns"]}
+        self.assertIn(("jsonb", "schema.sql", 1), found)
+        self.assertEqual(report["ai_signals"], [])
+
     @unittest.skipUnless(shutil.which("git"), "git is not installed")
     def test_commit_trailer_signal(self):
         subprocess.run(["git", "init", "-q", self.root], check=True)
